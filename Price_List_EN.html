@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Studio Rates</title>
+<meta name="claude:search" content="Price list for a sound studio: recording, mixing, mastering, film post-production, location sound and studio rental, with prices in FCFA. Clients pick a category, browse the rates and contact the studio on WhatsApp. Clean blue and grey style, easy to read on a phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#EDF0F4; --surface:#FFFFFF; --ink:#0F1B2D; --muted:#5A6678;
+  --line:#CBD3DE; --accent:#1F4BFF; --accent-ink:#FFFFFF;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C131E; --surface:#141E2D; --ink:#E8EDF5; --muted:#93A0B4;
+    --line:#2A3748; --accent:#6C8CFF; --accent-ink:#0C131E; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C131E; --surface:#141E2D; --ink:#E8EDF5; --muted:#93A0B4;
+  --line:#2A3748; --accent:#6C8CFF; --accent-ink:#0C131E; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Arial",system-ui,-apple-system,"Arial",sans-serif;
+  line-height:1.5;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:32px 20px 96px}
+h1{font-size:clamp(2.4rem,9vw,4rem);line-height:1;letter-spacing:-.03em;font-weight:800;margin:0 0 12px}
+.lead{color:var(--muted);font-size:1.05rem;margin:0 0 28px;max-width:46ch}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:24px}
+.tab{font:inherit;font-weight:600;border:1.5px solid var(--line);background:transparent;color:var(--ink);
+  padding:10px 16px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tab:focus-visible,.cta:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 8px;margin-bottom:14px}
+.item h2{font-size:1.2rem;margin:0 0 6px;letter-spacing:-.01em}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 0;border-top:1px solid var(--line)}
+.item h2 + .line{border-top:0}
+.line .what{min-width:0}
+.line .unit{font-weight:600}
+.line .note{display:block;color:var(--muted);font-size:.88rem}
+.line .price{font-weight:800;font-size:1.15rem;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.line .price small{font-weight:600;color:var(--muted);font-size:.75rem;margin-left:3px}
+.foot{color:var(--muted);font-size:.9rem;margin-top:28px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.cta{display:block;max-width:720px;margin:0 auto;text-align:center;text-decoration:none;font-weight:700;
+  background:var(--accent);color:var(--accent-ink);padding:14px;border-radius:12px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1 id="nom"></h1>
+  <p class="lead" id="intro"></p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="liste"></div>
+  <p class="foot" id="pied"></p>
+</main>
+<div class="bar"><a class="cta" id="contact" href="#">Request a quote</a></div>
+
+<script>
+/* ============================================================
+   ✏️  EDIT THIS SECTION
+   ============================================================ */
+
+// 1) Studio info
+const STUDIO = {
+  nom: "TAPSEK STUDIO",                    // ← your studio name
+  intro: "Recording, mixing, post-production and studio rental. Here are our rates.",
+  whatsapp: "+237 620 912 072",            // ← your number (country code included; spaces and + are removed automatically)
+  messageWhatsapp: "Hello, I just viewed your price list and I would like to get a quote!",
+  boutonContact: "Contact me on WhatsApp",
+  pied: "Prices in FCFA, indicative. The final price is confirmed after we discuss your project."
+};
+
+// 2) Rates: one line = [Category, Service, Option, Price, Details]
+//    To add a rate, copy a line. To remove one, delete it.
+//    Lines for the same service are grouped automatically.
+const TARIFS = [
+  ["Music Production","Vocal recording","Hourly","5,000","Studio session"],
+  ["Music Production","Vocal recording","2-hour package","8,000","Studio session"],
+  ["Music Production","Vocal recording","3-hour package","12,000","Studio session"],
+  ["Music Production","Composition / Beatmaking","Per track","30,000","Depends on complexity and usage rights"],
+  ["Music Production","Audio mixing","Per track","15,000","Depends on number of tracks and recording quality"],
+  ["Music Production","Mastering","Per track","10,000","Final stereo version"],
+  ["Music Production","Mixing + Mastering","Per track","25,000","Depends on complexity"],
+  ["Music Production","Full music production","Per track","70,000","Composition, arrangement, recording and finalisation, quoted individually"],
+
+  ["Film / Audiovisual","Sound editing","Per day","25,000","Base rate"],
+  ["Film / Audiovisual","Basic audio cleanup","Per project","From 10,000","Depends on length and condition of the tracks"],
+  ["Film / Audiovisual","Complex audio restoration","Per project","From 20,000","After listening to the files"],
+  ["Film / Audiovisual","Sound design","Per project","25,000","Depends on length and complexity"],
+  ["Film / Audiovisual","Film sound mixing","Per day","40,000","Depends on delivery format and complexity"],
+  ["Film / Audiovisual","Full sound post-production","Film 1 to 5 min","50,000","Moderate complexity, options not included"],
+  ["Film / Audiovisual","Full sound post-production","Film 5 to 10 min","75,000","Moderate complexity, options not included"],
+  ["Film / Audiovisual","Full sound post-production","Film 10 to 20 min","100,000","Moderate complexity, options not included"],
+  ["Film / Audiovisual","Full sound post-production","Film 20 to 30 min","150,000","Moderate complexity, options not included"],
+  ["Film / Audiovisual","Full sound post-production","Film 30 to 45 min","200,000","Moderate complexity, options not included"],
+  ["Film / Audiovisual","Full sound post-production","Film 45 to 60 min","250,000","Moderate complexity, options not included"],
+  ["Film / Audiovisual","Location sound recording","Half day","20,000","Transport and logistics extra"],
+  ["Film / Audiovisual","Location sound recording","Full day","35,000","Transport and logistics extra"],
+  ["Film / Audiovisual","Location sound with own equipment","Full day","45,000","Transport and logistics extra"],
+  ["Film / Audiovisual","Additional shooting day","Full day","From 35,000","Depends on shooting conditions"],
+
+  ["Studio","Basic rental","Hourly","5,000","Without sound engineer"],
+  ["Studio","Session with sound engineer","Hourly","8,000","Subject to availability"],
+  ["Studio","Session with sound engineer","3-hour package","20,000","Subject to availability"],
+  ["Studio","Full-day rental","Full day","30,000","Terms to be agreed"]
+];
+
+/* ============================================================
+   Do not edit below this line unless you know what you're doing
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+document.title = "Rates – " + STUDIO.nom;
+$("nom").textContent = STUDIO.nom;
+$("intro").textContent = STUDIO.intro;
+$("pied").textContent = STUDIO.pied;
+$("contact").textContent = STUDIO.boutonContact;
+$("contact").href = "https://wa.me/" + STUDIO.whatsapp.replace(/\D/g,"") + "?text=" + encodeURIComponent(STUDIO.messageWhatsapp);
+
+const poles = [...new Set(TARIFS.map(r => r[0]))];
+let actif = poles[0];
+
+function priceHtml(p){
+  const hasNum = /\d/.test(p);
+  return esc(p) + (hasNum ? "<small>FCFA</small>" : "");
+}
+
+function afficher(){
+  $("tabs").innerHTML = poles.map(p =>
+    `<button class="tab" role="tab" aria-selected="${p===actif}" data-p="${esc(p)}">${esc(p)}</button>`).join("");
+  const groupes = {};
+  TARIFS.filter(r => r[0]===actif).forEach(r => (groupes[r[1]] = groupes[r[1]] || []).push(r));
+  $("liste").innerHTML = Object.entries(groupes).map(([nom, rows]) =>
+    `<section class="item"><h2>${esc(nom)}</h2>` +
+    rows.map(r => `<div class="line"><div class="what"><span class="unit">${esc(r[2])}</span>` +
+      (r[4] ? `<span class="note">${esc(r[4])}</span>` : "") +
+      `</div><div class="price">${priceHtml(r[3])}</div></div>`).join("") +
+    `</section>`).join("");
+  document.querySelectorAll(".tab").forEach(b => b.onclick = () => { actif = b.dataset.p; afficher(); });
+}
+afficher();
+</script>
+</body>
+</html>

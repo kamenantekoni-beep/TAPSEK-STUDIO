@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tarifs du studio</title>
+<meta name="claude:search" content="Grille tarifaire d’un studio son : enregistrement, mixage, mastering, postproduction cinéma, prise de son et location, avec prix en FCFA. Les clients choisissent un pôle puis consultent les tarifs et contactent le studio par WhatsApp. Style sobre bleu et gris, lisible sur téléphone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#EDF0F4; --surface:#FFFFFF; --ink:#0F1B2D; --muted:#5A6678;
+  --line:#CBD3DE; --accent:#1F4BFF; --accent-ink:#FFFFFF;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C131E; --surface:#141E2D; --ink:#E8EDF5; --muted:#93A0B4;
+    --line:#2A3748; --accent:#6C8CFF; --accent-ink:#0C131E; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C131E; --surface:#141E2D; --ink:#E8EDF5; --muted:#93A0B4;
+  --line:#2A3748; --accent:#6C8CFF; --accent-ink:#0C131E; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Arial",system-ui,-apple-system,"Arial",sans-serif;
+  line-height:1.5;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:32px 20px 96px}
+h1{font-size:clamp(2.4rem,9vw,4rem);line-height:1;letter-spacing:-.03em;font-weight:800;margin:0 0 12px}
+.lead{color:var(--muted);font-size:1.05rem;margin:0 0 28px;max-width:46ch}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:24px}
+.tab{font:inherit;font-weight:600;border:1.5px solid var(--line);background:transparent;color:var(--ink);
+  padding:10px 16px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tab:focus-visible,.cta:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 8px;margin-bottom:14px}
+.item h2{font-size:1.2rem;margin:0 0 6px;letter-spacing:-.01em}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 0;border-top:1px solid var(--line)}
+.item h2 + .line{border-top:0}
+.line .what{min-width:0}
+.line .unit{font-weight:600}
+.line .note{display:block;color:var(--muted);font-size:.88rem}
+.line .price{font-weight:800;font-size:1.15rem;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.line .price small{font-weight:600;color:var(--muted);font-size:.75rem;margin-left:3px}
+.foot{color:var(--muted);font-size:.9rem;margin-top:28px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.cta{display:block;max-width:720px;margin:0 auto;text-align:center;text-decoration:none;font-weight:700;
+  background:var(--accent);color:var(--accent-ink);padding:14px;border-radius:12px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1 id="nom"></h1>
+  <p class="lead" id="intro"></p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="liste"></div>
+  <p class="foot" id="pied"></p>
+</main>
+<div class="bar"><a class="cta" id="contact" href="#">Demander un devis</a></div>
+
+<script>
+/* ============================================================
+   ✏️  ZONE À MODIFIER
+   ============================================================ */
+
+// 1) Infos du studio
+const STUDIO = {
+  nom: "TAPSEK STUDIO",                    // ← mettez votre nom
+  intro: "Enregistrement, mixage, postproduction et location. Voici nos tarifs.",
+  whatsapp: "+237 620 912 072",          // ← votre numéro, sans + ni espaces (indicatif pays inclus)
+  messageWhatsapp: "Bonjour, je viens de parcourire votre grille tarrifaire et je souhaiterai avoir un devis !",
+  boutonContact: "Contactez moi sur WhatsApp",
+  pied: "Tarifs en FCFA, indicatifs. Le prix final est confirmé après échange sur votre projet."
+};
+
+// 2) Les tarifs : une ligne = [Pôle, Prestation, Formule, Tarif, Précisions]
+//    Pour ajouter un tarif, copiez une ligne. Pour en retirer, supprimez-la.
+//    Les lignes d’une même prestation se regroupent toutes seules.
+const TARIFS = [
+  ["Production musicale","Enregistrement vocal","À l'heure","5 000","Séance en studio"],
+  ["Production musicale","Enregistrement vocal","Forfait 2 heures","8 000","Séance en studio"],
+  ["Production musicale","Enregistrement vocal","Forfait 3 heures","12 000","Séance en studio"],
+  ["Production musicale","Composition / Beatmaking","Par titre","30 000","Selon complexité et droits d'exploitation"],
+  ["Production musicale","Mixage audio","Par titre","15 000","Selon nombre de pistes et qualité des prises"],
+  ["Production musicale","Mastering","Par titre","10 000","Version finale stéréo"],
+  ["Production musicale","Mixage + Mastering","Par titre","25 000","Selon complexité"],
+  ["Production musicale","Production musicale complète","Par titre","70 000","Composition, arrangement, enregistrement et finalisation selon devis"],
+
+  ["Cinéma / audiovisuel","Montage son","Par jour","25 000","Tarif de base"],
+  ["Cinéma / audiovisuel","Nettoyage audio simple","Par projet","À partir de 10 000","Selon durée et état des pistes"],
+  ["Cinéma / audiovisuel","Restauration audio complexe","Par projet","À partir de 20 000","Après écoute des fichiers"],
+  ["Cinéma / audiovisuel","Sound design","Par projet","25 000","Selon durée et complexité"],
+  ["Cinéma / audiovisuel","Mixage son cinéma","Par jour","40 000","Selon format de livraison et complexité"],
+  ["Cinéma / audiovisuel","Postproduction sonore complète","Film 1 à 5 min","50 000","Complexité modérée, hors options"],
+  ["Cinéma / audiovisuel","Postproduction sonore complète","Film 5 à 10 min","75 000","Complexité modérée, hors options"],
+  ["Cinéma / audiovisuel","Postproduction sonore complète","Film 10 à 20 min","100 000","Complexité modérée, hors options"],
+  ["Cinéma / audiovisuel","Postproduction sonore complète","Film 20 à 30 min","150 000","Complexité modérée, hors options"],
+  ["Cinéma / audiovisuel","Postproduction sonore complète","Film 30 à 45 min","200 000","Complexité modérée, hors options"],
+  ["Cinéma / audiovisuel","Postproduction sonore complète","Film 45 à 60 min","250 000","Complexité modérée, hors options"],
+  ["Cinéma / audiovisuel","Prise de son sur tournage","Demi-journée","20 000","Transport et logistique en supplément"],
+  ["Cinéma / audiovisuel","Prise de son sur tournage","Journée","35 000","Transport et logistique en supplément"],
+  ["Cinéma / audiovisuel","Prise de son avec matériel personnel","Journée","45 000","Transport et logistique en supplément"],
+  ["Cinéma / audiovisuel","Journée supplémentaire de tournage","Journée","À partir de 35 000","Selon conditions du tournage"],
+
+  ["Studio","Location simple","À l'heure","5 000","Sans ingénieur du son"],
+  ["Studio","Session avec ingénieur du son","À l'heure","8 000","Selon disponibilité"],
+  ["Studio","Session avec ingénieur du son","Forfait 3 heures","20 000","Selon disponibilité"],
+  ["Studio","Location à la journée","Journée","30 000","Conditions à définir"]
+];
+
+/* ============================================================
+   Ne touchez pas en dessous, sauf si vous savez ce que vous faites
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+document.title = "Tarifs – " + STUDIO.nom;
+$("nom").textContent = STUDIO.nom;
+$("intro").textContent = STUDIO.intro;
+$("pied").textContent = STUDIO.pied;
+$("contact").textContent = STUDIO.boutonContact;
+$("contact").href = "https://wa.me/" + STUDIO.whatsapp + "?text=" + encodeURIComponent(STUDIO.messageWhatsapp);
+
+const poles = [...new Set(TARIFS.map(r => r[0]))];
+let actif = poles[0];
+
+function priceHtml(p){
+  const hasNum = /\d/.test(p);
+  return esc(p) + (hasNum ? "<small>FCFA</small>" : "");
+}
+
+function afficher(){
+  $("tabs").innerHTML = poles.map(p =>
+    `<button class="tab" role="tab" aria-selected="${p===actif}" data-p="${esc(p)}">${esc(p)}</button>`).join("");
+  const groupes = {};
+  TARIFS.filter(r => r[0]===actif).forEach(r => (groupes[r[1]] = groupes[r[1]] || []).push(r));
+  $("liste").innerHTML = Object.entries(groupes).map(([nom, rows]) =>
+    `<section class="item"><h2>${esc(nom)}</h2>` +
+    rows.map(r => `<div class="line"><div class="what"><span class="unit">${esc(r[2])}</span>` +
+      (r[4] ? `<span class="note">${esc(r[4])}</span>` : "") +
+      `</div><div class="price">${priceHtml(r[3])}</div></div>`).join("") +
+    `</section>`).join("");
+  document.querySelectorAll(".tab").forEach(b => b.onclick = () => { actif = b.dataset.p; afficher(); });
+}
+afficher();
+</script>
+</body>
+</html>
